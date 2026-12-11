@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Адміністрування')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap">
+    <h1>Адміністрування</h1>
+    <div class="summary">
+        <div><b th:text="${stats.plans}">0</b><span>планів</span></div>
+        <div><b th:text="${stats.publicPlans}">0</b><span>публічних</span></div>
+        <div><b th:text="${stats.locations}">0</b><span>місць</span></div>
+        <div><b th:text="${stats.users}">0</b><span>користувачів</span></div>
+        <div th:classappend="${health != 'UP'} ? 'over'"><b th:text="${health}">UP</b><span>стан застосунку</span></div>
+    </div>
+    <ul class="menu">
+        <li><a th:href="@{/admin/plans}">Усі плани</a> – перегляд і редагування планів будь-якого користувача</li>
+        <li><a th:href="@{/admin/users}">Користувачі</a> – ролі та блокування</li>
+        <li><a th:href="@{/actuator/health}">/actuator/health</a> – стан застосунку і бази</li>
+        <li><a th:href="@{/actuator/info}">/actuator/info</a> – версія і статистика</li>
+        <li><a th:href="@{/actuator/metrics}">/actuator/metrics</a> – метрики</li>
+        <li><a th:href="@{/actuator/metrics/http.server.requests}">/actuator/metrics/http.server.requests</a> – запити до сервера</li>
+        <li><a th:href="@{/actuator/metrics/planner.plans.created}">/actuator/metrics/planner.plans.created</a> – скільки планів створено з моменту запуску</li>
+        <li><a th:href="@{/actuator/flyway}">/actuator/flyway</a> – застосовані міграції</li>
+    </ul>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

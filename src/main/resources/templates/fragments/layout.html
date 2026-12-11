@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · Планувальник подорожей'">Планувальник подорожей</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:fragment="header" class="top">
+    <div class="wrap top-row">
+        <a class="logo" th:href="@{/}">Планувальник подорожей</a>
+        <nav>
+            <a th:href="@{/plans/public}">Публічні плани</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/my/plans}">Мої подорожі</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/plans/new}">+ Новий план</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Адміністрування</a>
+        </nav>
+        <div class="who">
+            <th:block sec:authorize="isAuthenticated()">
+                <span th:text="${#authentication.principal.displayName}">Ім'я</span>
+                <span class="badge" sec:authorize="hasRole('ADMIN')">адмін</span>
+                <form th:action="@{/logout}" method="post" class="inline">
+                    <button class="link">Вийти</button>
+                </form>
+            </th:block>
+            <th:block sec:authorize="!isAuthenticated()">
+                <a th:href="@{/login}">Увійти</a>
+                <a th:href="@{/register}">Реєстрація</a>
+            </th:block>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="flash">
+    <p class="ok" th:if="${message}" th:text="${message}">Готово</p>
+    <p class="err" th:if="${error}" th:text="${error}">Помилка</p>
+</div>
+
+<footer th:fragment="footer" class="bottom">
+    <div class="wrap">Планувальник подорожей · курсова робота · 2026</div>
+</footer>
+</body>
+</html>

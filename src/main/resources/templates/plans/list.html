@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${heading})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1 th:text="${heading}">Плани</h1>
+
+    <form method="get" th:action="@{${path}}" class="filters">
+        <input name="q" th:value="${filter.q}" placeholder="Назва або опис">
+        <label>з <input type="date" name="from" th:value="${filter.from}"></label>
+        <label>по <input type="date" name="to" th:value="${filter.to}"></label>
+        <input type="number" name="maxBudget" min="0" step="0.01" th:value="${filter.maxBudget}" placeholder="Бюджет до">
+        <select name="currency">
+            <option value="">Будь-яка валюта</option>
+            <option th:each="c : ${ {'UAH','USD','EUR','PLN'} }" th:value="${c}" th:text="${c}"
+                    th:selected="${c == filter.currency}"></option>
+        </select>
+        <select name="sort">
+            <option value="new" th:selected="${filter.sort == 'new'}">Спершу оновлені</option>
+            <option value="start" th:selected="${filter.sort == 'start'}">За датою початку</option>
+            <option value="budget" th:selected="${filter.sort == 'budget'}">Дешевші спершу</option>
+            <option value="title" th:selected="${filter.sort == 'title'}">За назвою</option>
+        </select>
+        <button>Шукати</button>
+        <a th:if="${filter.active}" th:href="@{${path}}">скинути</a>
+    </form>
+
+    <p th:if="${#lists.isEmpty(plans)}" class="empty">
+        <span th:if="${filter.active}">За цими умовами нічого не знайшлося.</span>
+        <span th:unless="${filter.active}">Тут поки порожньо.</span>
+        <a th:if="${path == '/my/plans'}" th:href="@{/plans/new}">Створити перший план</a>
+    </p>
+
+    <table th:unless="${#lists.isEmpty(plans)}">
+        <thead>
+        <tr>
+            <th>Назва</th>
+            <th>Дати</th>
+            <th>Бюджет</th>
+            <th>Місць</th>
+            <th th:if="${path != '/my/plans'}">Автор</th>
+            <th th:if="${path != '/plans/public'}">Доступ</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${plans}">
+            <td><a th:href="@{/plans/{id}(id=${p.id})}" th:text="${p.title}">Назва</a></td>
+            <td>
+                <span th:if="${p.startDate}" th:text="${#temporals.format(p.startDate, 'dd.MM.yyyy')}"></span>
+                <span th:if="${p.endDate}" th:text="' – ' + ${#temporals.format(p.endDate, 'dd.MM.yyyy')}"></span>
+                <span th:if="${p.startDate == null and p.endDate == null}" class="muted">не вказано</span>
+            </td>
+            <td>
+                <span th:if="${p.budget}" th:text="${#numbers.formatDecimal(p.budget, 1, 'WHITESPACE', 2, 'POINT')} + ' ' + ${p.currency}"></span>
+                <span th:unless="${p.budget}" class="muted">—</span>
+            </td>
+            <td th:text="${p.locations.size()}">0</td>
+            <td th:if="${path != '/my/plans'}" th:text="${p.owner != null ? p.owner.displayName : '—'}">Автор</td>
+            <td th:if="${path != '/plans/public'}">
+                <span class="badge" th:if="${p.publicPlan}">публічний</span>
+                <span class="badge grey" th:unless="${p.publicPlan}">приватний</span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="pager" th:if="${page.totalPages > 1}">
+        <a th:if="${prevUrl}" th:href="${prevUrl}">&larr; Назад</a>
+        <span th:text="'Сторінка ' + ${page.number + 1} + ' з ' + ${page.totalPages}"></span>
+        <a th:if="${nextUrl}" th:href="${nextUrl}">Далі &rarr;</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

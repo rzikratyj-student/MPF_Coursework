@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Головна')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <p class="ok" th:if="${param.logout}">Ви вийшли з акаунта</p>
+    <section class="hero">
+        <h1>Плануйте подорожі разом</h1>
+        <p>Складайте маршрут з кількох місць, стежте за датами і бюджетом, діліться готовими планами з іншими
+            або беріть за основу чужі.</p>
+        <p>
+            <a class="btn" th:href="@{/plans/public}">Подивитися публічні плани</a>
+            <a class="btn light" sec:authorize="!isAuthenticated()" th:href="@{/register}">Створити акаунт</a>
+            <a class="btn light" sec:authorize="isAuthenticated()" th:href="@{/plans/new}">Новий план</a>
+        </p>
+    </section>
+
+    <h2>Нові публічні плани</h2>
+    <p th:if="${#lists.isEmpty(latest)}" class="muted">Поки що ніхто не поділився своїми планами.</p>
+    <div class="cards">
+        <a class="card" th:each="p : ${latest}" th:href="@{/plans/{id}(id=${p.id})}">
+            <b th:text="${p.title}">Назва</b>
+            <span class="muted" th:if="${p.startDate}"
+                  th:text="${#temporals.format(p.startDate, 'dd.MM.yyyy')} + ' – ' + ${p.endDate != null ? #temporals.format(p.endDate, 'dd.MM.yyyy') : '…'}">дати</span>
+            <span th:if="${p.budget}" th:text="${#numbers.formatDecimal(p.budget, 1, 'WHITESPACE', 0, 'POINT')} + ' ' + ${p.currency}">бюджет</span>
+        </a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

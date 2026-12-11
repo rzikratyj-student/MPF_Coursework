@@ -1,0 +1,44 @@
+@startuml
+!pragma layout smetana
+top to bottom direction
+skinparam defaultFontName "DejaVu Sans"
+skinparam componentStyle rectangle
+rectangle "Браузер користувача" as BR
+package "Безпека (security)" as SEC {
+  [SecurityConfig, AppUserDetailsService,\nSecurityAudit] as SC
+}
+package "Представлення (web)" as WEB {
+  [PlanController\nLocationController] as C1
+  [HomeController\nAdminController] as C2
+  [ErrorHandling\n(@ControllerAdvice)] as EH
+  [Форми з Bean Validation\nшаблони Thymeleaf] as V
+}
+package "Бізнес-логіка (service)" as SRV {
+  [PlanService] as PS
+  [LocationService] as LS
+  [UserService] as US
+}
+package "Доступ до даних (repository)" as REP {
+  [TravelPlanRepository\n+ PlanSpecifications] as TR
+  [LocationRepository] as LR
+  [AppUserRepository] as UR
+}
+package "Модель (domain)" as DOM {
+  [TravelPlan] as TP
+  [Location] as L
+  [AppUser] as AU
+}
+package "Моніторинг" as MON {
+  [Actuator + PlannerInfo] as ACT
+}
+database "PostgreSQL\n(схема лаб. «Подорожі» + Flyway)" as DB
+
+BR --> SEC : HTTP
+SEC --> WEB
+C1 --> SRV
+C2 --> SRV
+SRV --> REP
+REP --> DOM
+REP --> DB
+ACT --> REP
+@enduml

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Користувачі')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Користувачі</h1>
+    <table>
+        <thead>
+        <tr>
+            <th>Логін</th>
+            <th>Ім'я</th>
+            <th>Зареєстрований</th>
+            <th>Планів</th>
+            <th>Роль</th>
+            <th>Стан</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="u : ${users}" th:classappend="${!u.enabled} ? 'blocked'">
+            <td th:text="${u.username}">login</td>
+            <td th:text="${u.fullName}">name</td>
+            <td th:text="${#temporals.format(u.createdAt, 'dd.MM.yyyy')}">date</td>
+            <td th:text="${counts.get(u.id) ?: 0}">0</td>
+            <td>
+                <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post" class="inline">
+                    <select name="role" onchange="this.form.submit()" th:disabled="${u.id == me}">
+                        <option value="USER" th:selected="${u.role.name() == 'USER'}">Користувач</option>
+                        <option value="ADMIN" th:selected="${u.role.name() == 'ADMIN'}">Адміністратор</option>
+                    </select>
+                </form>
+            </td>
+            <td>
+                <form th:unless="${u.id == me}" th:action="@{/admin/users/{id}/enabled(id=${u.id})}" method="post" class="inline">
+                    <input type="hidden" name="enabled" th:value="${!u.enabled}">
+                    <button class="link" th:text="${u.enabled ? 'заблокувати' : 'розблокувати'}">дія</button>
+                </form>
+                <span th:if="${u.id == me}" class="muted">це ви</span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${plan.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="title-row">
+        <h1 th:text="${plan.title}">Назва</h1>
+        <span class="badge" th:if="${plan.publicPlan}">публічний</span>
+        <span class="badge grey" th:unless="${plan.publicPlan}">приватний</span>
+    </div>
+    <p class="muted">
+        <span th:if="${plan.owner}" th:text="'Автор: ' + ${plan.owner.displayName}">Автор</span>
+        <span th:text="' · оновлено ' + ${#temporals.format(plan.updatedLocal, 'dd.MM.yyyy HH:mm')}"></span>
+        <span th:text="' · версія ' + ${plan.version}"></span>
+    </p>
+    <p th:if="${plan.description}" th:text="${plan.description}" class="descr">Опис</p>
+
+    <div class="actions">
+        <a class="btn" th:if="${canEdit}" th:href="@{/plans/{id}/edit(id=${plan.id})}">Редагувати</a>
+        <a class="btn" th:if="${canEdit}" th:href="@{/plans/{id}/locations/new(id=${plan.id})}">+ Додати місце</a>
+        <form th:if="${canCopy}" th:action="@{/plans/{id}/copy(id=${plan.id})}" method="post" class="inline">
+            <button class="btn light">Скопіювати собі</button>
+        </form>
+        <form th:if="${canEdit}" th:action="@{/plans/{id}/delete(id=${plan.id})}" method="post" class="inline"
+              onsubmit="return confirm('Видалити план разом з усіма місцями?')">
+            <button class="btn danger">Видалити план</button>
+        </form>
+    </div>
+
+    <div class="summary">
+        <div><b th:text="${summary.days != null ? summary.days : '—'}">0</b><span>днів</span></div>
+        <div><b th:text="${summary.locations}">0</b><span>місць</span></div>
+        <div>
+            <b th:text="${summary.planBudget != null ? #numbers.formatDecimal(summary.planBudget, 1, 'WHITESPACE', 2, 'POINT') : '—'}">0</b>
+            <span th:text="'бюджет, ' + ${plan.currency}">бюджет</span>
+        </div>
+        <div>
+            <b th:text="${#numbers.formatDecimal(summary.locationsBudget, 1, 'WHITESPACE', 2, 'POINT')}">0</b>
+            <span>заплановано на місця</span>
+        </div>
+        <div th:if="${summary.remaining != null}" th:classappend="${summary.overBudget} ? 'over'">
+            <b th:text="${#numbers.formatDecimal(summary.remaining, 1, 'WHITESPACE', 2, 'POINT')}">0</b>
+            <span>залишок</span>
+        </div>
+        <div th:if="${summary.perDay != null}">
+            <b th:text="${#numbers.formatDecimal(summary.perDay, 1, 'WHITESPACE', 2, 'POINT')}">0</b>
+            <span>на день</span>
+        </div>
+    </div>
+
+    <div class="warn" th:unless="${#lists.isEmpty(summary.warnings)}">
+        <b>Варто перевірити:</b>
+        <ul>
+            <li th:each="w : ${summary.warnings}" th:text="${w}">Попередження</li>
+        </ul>
+    </div>
+
+    <h2>Маршрут</h2>
+    <p th:if="${#lists.isEmpty(plan.locations)}" class="empty">
+        У плані ще немає жодного місця.
+        <a th:if="${canEdit}" th:href="@{/plans/{id}/locations/new(id=${plan.id})}">Додати перше</a>
+    </p>
+    <ol class="route">
+        <li th:each="l, st : ${plan.locations}">
+            <div class="loc-head">
+                <b th:text="${l.name}">Місце</b>
+                <span class="muted" th:if="${l.address}" th:text="${l.address}">адреса</span>
+            </div>
+            <div class="loc-info">
+                <span th:if="${l.arrivalDate}"
+                      th:text="${#temporals.format(l.arrivalLocal, 'dd.MM HH:mm')}
+                               + ' – ' + ${l.departureDate != null ? #temporals.format(l.departureLocal, 'dd.MM HH:mm') : '…'}">дати</span>
+                <span th:if="${l.budget}" th:text="${#numbers.formatDecimal(l.budget, 1, 'WHITESPACE', 2, 'POINT')} + ' ' + ${plan.currency}">бюджет</span>
+                <a th:if="${l.hasCoordinates()}" target="_blank" rel="noopener"
+                   th:href="'https://www.openstreetmap.org/?mlat=' + ${l.latitude} + '&mlon=' + ${l.longitude} + '#map=14/' + ${l.latitude} + '/' + ${l.longitude}">на карті</a>
+            </div>
+            <p th:if="${l.notes}" th:text="${l.notes}" class="notes">нотатки</p>
+            <div class="loc-actions" th:if="${canEdit}">
+                <form th:unless="${st.first}" th:action="@{/locations/{id}/up(id=${l.id})}" method="post" class="inline">
+                    <button class="link" title="Вище">&uarr;</button>
+                </form>
+                <form th:unless="${st.last}" th:action="@{/locations/{id}/down(id=${l.id})}" method="post" class="inline">
+                    <button class="link" title="Нижче">&darr;</button>
+                </form>
+                <a th:href="@{/locations/{id}/edit(id=${l.id})}">змінити</a>
+                <form th:action="@{/locations/{id}/delete(id=${l.id})}" method="post" class="inline"
+                      onsubmit="return confirm('Прибрати це місце з маршруту?')">
+                    <button class="link danger-text">видалити</button>
+                </form>
+            </div>
+        </li>
+    </ol>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

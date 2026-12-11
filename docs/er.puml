@@ -1,0 +1,48 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "DejaVu Sans"
+hide circle
+entity "app_users" as u {
+  * id : bigint <<PK>>
+  --
+  * username : varchar(32) <<unique>>
+  * password : varchar(100)
+  full_name : varchar(100)
+  * role : USER | ADMIN
+  * enabled : boolean
+  * created_at : timestamptz
+}
+entity "travel_plans" as p {
+  * id : uuid <<PK>>
+  --
+  * title : varchar(200)
+  description : text
+  start_date : date
+  end_date : date
+  budget : decimal(10,2)
+  currency : varchar(3)
+  is_public : boolean
+  version : integer
+  created_at : timestamptz
+  updated_at : timestamptz
+  owner_id : bigint <<FK>>
+}
+entity "locations" as l {
+  * id : uuid <<PK>>
+  --
+  * travel_plan_id : uuid <<FK>>
+  * name : varchar(200)
+  address : text
+  latitude : decimal(10,6)
+  longitude : decimal(11,6)
+  visit_order : integer
+  arrival_date : timestamptz
+  departure_date : timestamptz
+  budget : decimal(10,2)
+  notes : text
+  created_at : timestamptz
+  version : integer
+}
+u ||..o{ p : "owner_id"
+p ||..o{ l : "travel_plan_id\nON DELETE CASCADE"
+@enduml

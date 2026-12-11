@@ -1,0 +1,23 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+actor "Адміністратор" as A
+participant "Spring Security" as SEC
+participant "AdminController" as C
+participant "UserService" as S
+participant "AppUserRepository" as R
+database "PostgreSQL" as DB
+A -> SEC : POST /admin/users/{id}/enabled?enabled=false
+SEC -> SEC : роль ADMIN? CSRF-токен?
+alt немає ролі ADMIN
+  SEC --> A : 403 Доступ заборонено
+else
+  SEC -> C : enabled(id, false)
+  C -> S : setEnabled(id, false, actor)
+  S -> S : не можна блокувати себе
+  S -> R : findById(id)
+  S -> DB : UPDATE app_users SET enabled = false
+  S --> C
+  C --> A : redirect /admin/users\n«Користувача заблоковано»
+end
+note over A, DB : Під час наступного входу заблокований\nкористувач отримує «акаунт заблоковано»
+@enduml

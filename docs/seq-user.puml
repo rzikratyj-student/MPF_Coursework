@@ -1,0 +1,24 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+actor "Користувач" as U
+participant "LocationController" as C
+participant "LocationService" as S
+participant "TravelPlanRepository" as TR
+participant "LocationRepository" as LR
+database "PostgreSQL" as DB
+U -> C : POST /plans/{id}/locations\n(форма місця)
+C -> C : @Valid LocationForm
+alt помилки у формі
+  C --> U : форма з підказками біля полів
+else дані коректні
+  C -> S : add(planId, actor, data)
+  S -> TR : findForUpdate(planId)
+  TR -> DB : SELECT ... FOR UPDATE
+  S -> S : checkCanEdit, checkRules
+  S -> LR : maxOrder(planId) + 1
+  S -> LR : save(location)
+  LR -> DB : INSERT INTO locations
+  S --> C : збережене місце
+  C --> U : redirect /plans/{id}\n«Додано …», новий підсумок бюджету
+end
+@enduml

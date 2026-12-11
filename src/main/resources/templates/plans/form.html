@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${planId != null ? 'Редагування плану' : 'Новий план'})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap narrow">
+    <h1 th:text="${planId != null ? 'Редагування плану' : 'Новий план подорожі'}">План</h1>
+    <p class="err" th:if="${error}" th:text="${error}"></p>
+
+    <form th:action="@{${action}}" th:object="${form}" method="post" class="form">
+        <input type="hidden" th:field="*{version}">
+
+        <label>Назва</label>
+        <input th:field="*{title}" maxlength="200" placeholder="Наприклад, Карпати на вихідні">
+        <span class="field-err" th:errors="*{title}"></span>
+
+        <label>Опис</label>
+        <textarea th:field="*{description}" rows="3"></textarea>
+        <span class="field-err" th:errors="*{description}"></span>
+
+        <div class="row">
+            <div>
+                <label>Початок</label>
+                <input type="date" th:field="*{startDate}">
+            </div>
+            <div>
+                <label>Кінець</label>
+                <input type="date" th:field="*{endDate}">
+            </div>
+        </div>
+        <span class="field-err" th:errors="*{datesInOrder}"></span>
+
+        <div class="row">
+            <div>
+                <label>Бюджет</label>
+                <input type="number" step="0.01" min="0" th:field="*{budget}">
+                <span class="field-err" th:errors="*{budget}"></span>
+            </div>
+            <div>
+                <label>Валюта</label>
+                <input th:field="*{currency}" maxlength="3" list="currencies">
+                <datalist id="currencies">
+                    <option>UAH</option>
+                    <option>USD</option>
+                    <option>EUR</option>
+                    <option>PLN</option>
+                </datalist>
+                <span class="field-err" th:errors="*{currency}"></span>
+            </div>
+        </div>
+
+        <label class="check"><input type="checkbox" th:field="*{publicPlan}"> Показувати план іншим (публічний)</label>
+
+        <div class="actions">
+            <button class="btn">Зберегти</button>
+            <a th:href="${planId != null} ? @{/plans/{id}(id=${planId})} : @{/my/plans}">Скасувати</a>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

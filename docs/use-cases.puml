@@ -1,0 +1,44 @@
+@startuml
+!pragma layout smetana
+left to right direction
+skinparam defaultFontName "DejaVu Sans"
+skinparam packageStyle rectangle
+actor "Гість" as G
+actor "Користувач" as U
+actor "Адміністратор" as A
+U -|> G
+A -|> U
+rectangle "Планувальник подорожей" {
+  usecase "Переглянути публічні плани" as UC1
+  usecase "Шукати і фільтрувати плани\n(текст, дати, бюджет, валюта)" as UC2
+  usecase "Переглянути план з маршрутом\nі підсумком бюджету" as UC3
+  usecase "Зареєструватися / увійти" as UC4
+  usecase "Створити план подорожі" as UC5
+  usecase "Редагувати / видалити свій план" as UC6
+  usecase "Додати, змінити, видалити місце" as UC7
+  usecase "Змінити порядок місць" as UC8
+  usecase "Зробити план публічним" as UC9
+  usecase "Скопіювати чужий публічний план" as UC10
+  usecase "Переглянути всі плани" as UC11
+  usecase "Редагувати / видалити будь-який план" as UC12
+  usecase "Керувати ролями користувачів" as UC13
+  usecase "Блокувати користувачів" as UC14
+  usecase "Переглядати стан застосунку\n(Actuator)" as UC15
+}
+G --> UC1
+G --> UC2
+G --> UC3
+G --> UC4
+U --> UC5
+U --> UC6
+U --> UC7
+U --> UC8
+U --> UC9
+U --> UC10
+A --> UC11
+A --> UC12
+A --> UC13
+A --> UC14
+A --> UC15
+UC7 ..> UC3 : <<extend>>
+@enduml

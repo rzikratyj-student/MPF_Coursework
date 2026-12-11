@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Доступ заборонено')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap narrow">
+    <h1>Доступ заборонено</h1>
+    <p th:text="${message} ?: 'У вас немає прав на цю дію. Якщо це ваш план, перевірте, що ви увійшли під своїм акаунтом.'"></p>
+    <p><a th:href="@{/}">На головну</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
